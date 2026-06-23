@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mémo fiscal — Impôt sur le revenu du particulier · TMK Performances</title>
+<style>
+:root{
+  --bg:#f6f1ea;--card:#fffdfa;--ink:#2b2230;--muted:#857888;
+  --prune:#5e2750;--prune-700:#4a1d3f;--prune-100:#f1e4ed;
+  --or:#bd8f37;--or-100:#f7edd5;--line:#e7dccd;
+  --shadow:0 1px 2px rgba(43,34,48,.04),0 12px 30px rgba(43,34,48,.07);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:var(--sans);line-height:1.55;font-size:15px;
+  background:radial-gradient(1100px 500px at 100% -10%,#f3e9dd 0%,transparent 60%),var(--bg);padding:24px 16px 48px}
+
+/* barre d'actions (écran uniquement) */
+.toolbar{max-width:900px;margin:0 auto 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.toolbar .sp{flex:1}
+.btn{appearance:none;cursor:pointer;font-family:var(--sans);font-size:14px;font-weight:600;border:0;
+  display:inline-flex;align-items:center;gap:9px;padding:11px 18px;border-radius:10px;transition:background .15s}
+.btn-pdf{background:var(--prune);color:#fff}
+.btn-pdf:hover{background:var(--prune-700)}
+.btn-pdf:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:7px 12px;border-radius:999px;background:var(--or-100);color:#6a4a13}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--or)}
+.chip.live .dot{background:#2f8a5b}
+.hint{max-width:900px;margin:0 auto 18px;font-size:12.5px;color:var(--muted)}
+
+.fiche{max-width:900px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.fiche-header{position:relative;background:linear-gradient(155deg,var(--prune),var(--prune-700));color:#f7eef3;padding:30px 34px 26px}
+.fiche-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--or),#e2c074 50%,var(--or))}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#e7c8a8;font-weight:700;margin-bottom:11px}
+.fiche-header h1{font-family:var(--serif);font-weight:600;font-size:29px;line-height:1.1;margin:0 0 6px}
+.fiche-header p{margin:0;color:#e3d0dd;font-size:14px}
+
+.body{padding:26px 34px 30px}
+
+.sec{break-inside:avoid;page-break-inside:avoid;margin:0 0 22px}
+.sec-h{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;padding-bottom:7px;border-bottom:2px solid var(--prune-100)}
+.sec-h .ico{font-family:var(--serif);font-weight:700;font-size:13px;color:#fff;background:var(--prune);border-radius:6px;padding:2px 8px}
+.sec-h h2{font-family:var(--serif);font-size:18.5px;margin:0;color:var(--prune-700)}
+
+.grid{display:flex;flex-wrap:wrap;gap:9px}
+.cell{flex:1 1 150px;min-width:140px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+.cell .big{font-family:var(--serif);font-size:20px;font-weight:600;color:var(--prune);font-variant-numeric:tabular-nums;line-height:1}
+.cell .lbl{font-size:11.5px;color:var(--muted);margin-top:5px}
+
+.rows{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.row{display:flex;gap:12px;padding:9px 13px;border-bottom:1px solid #f1ece2}
+.row:last-child{border-bottom:0}
+.row .k{flex:0 0 220px;font-weight:600;color:var(--prune-700);font-size:13.5px}
+.row .v{flex:1;font-size:13.5px;font-variant-numeric:tabular-nums}
+.row .v small{color:var(--muted);font-variant-numeric:normal}
+
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;margin:0 0 12px}
+.flow .s{background:var(--prune-100);color:var(--prune-700);font-weight:600;padding:5px 10px;border-radius:7px}
+.flow .a{color:var(--or);font-weight:700}
+.formula{border-left:3px solid var(--or);background:var(--or-100);padding:10px 14px;border-radius:0 9px 9px 0;font-size:13px;color:#5b4a23;margin:10px 0 0}
+.formula b{color:#4a3a14}
+
+.types{display:flex;gap:9px;flex-wrap:wrap}
+.type{flex:1 1 220px;border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:#fff}
+.type .h{font-family:var(--serif);font-size:15px;color:var(--prune-700);margin-bottom:2px}
+.type .d{font-size:12.5px;color:#574b56}
+.type .tag{display:inline-block;margin-top:6px;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px}
+.type.ded .tag{background:#eef0e6;color:#5a6b2e}
+.type.red .tag{background:var(--or-100);color:#7a5713}
+.type.cre .tag{background:#e6f3ec;color:#1d6a43}
+
+.foot{border-top:1px solid var(--line);padding:14px 34px;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.foot a{color:var(--prune);font-weight:600;text-decoration:none}
+
+@media(max-width:560px){
+  body{padding:14px 8px 36px}
+  .fiche-header{padding:24px 20px 22px}.fiche-header h1{font-size:24px}
+  .body{padding:22px 20px 26px}.row .k{flex-basis:140px}
+}
+
+/* ---------------- IMPRESSION / PDF ---------------- */
+@media print{
+  @page{ size:A4; margin:13mm; }
+  *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body{ background:#fff; padding:0; font-size:11.5pt; }
+  .no-print{ display:none !important; }
+  .fiche{ max-width:none; border:0; border-radius:0; box-shadow:none; }
+  .fiche-header{ background:#fff; color:var(--ink); padding:0 0 10px; border-bottom:3px solid var(--or); }
+  .fiche-header::after{ display:none; }
+  .fiche-header .eyebrow{ color:var(--or); }
+  .fiche-header h1{ color:var(--prune-700); }
+  .fiche-header p{ color:var(--muted); }
+  .body{ padding:14px 0 0; }
+  .sec{ margin-bottom:14px; }
+  .foot{ padding:10px 0 0; }
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <button class="btn btn-pdf" onclick="window.print()">⤓ Télécharger en PDF</button>
+  <span class="sp"></span>
+  <span class="chip" id="chip"><span class="dot"></span><span id="chipTxt">Paramètres…</span></span>
+</div>
+<p class="hint no-print">Le bouton ouvre la fenêtre d'impression : choisissez la destination <b>« Enregistrer en PDF »</b>. Le PDF généré reflète les paramètres chargés à cet instant depuis la base.</p>
+
+<article class="fiche">
+  <header class="fiche-header">
+    <div class="eyebrow">TMK Performances · Fiche mémo</div>
+    <h1>Impôt sur le revenu du particulier</h1>
+    <p id="headSub">Synthèse de calcul — du revenu imposable à l'impôt net.</p>
+  </header>
+
+  <div class="body">
+
+    <section class="sec">
+      <div class="sec-h"><span class="ico">1</span><h2>Barème par part</h2></div>
+      <div class="grid" id="bareme"></div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-h"><span class="ico">2</span><h2>Du revenu net imposable</h2></div>
+      <div class="rows" id="revenu"></div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-h"><span class="ico">3</span><h2>Quotient familial — nombre de parts</h2></div>
+      <div class="rows">
+        <div class="row"><span class="k">Célibataire / divorcé / veuf</span><span class="v">1 part</span></div>
+        <div class="row"><span class="k">Marié / pacsé</span><span class="v">2 parts</span></div>
+        <div class="row"><span class="k">1ᵉʳ et 2ᵉ enfant</span><span class="v">+ 0,5 part chacun</span></div>
+        <div class="row"><span class="k">À partir du 3ᵉ enfant</span><span class="v">+ 1 part par enfant</span></div>
+        <div class="row"><span class="k">Enfant en garde alternée</span><span class="v">part de l'enfant ÷ 2 <small>(0,25 / puis 0,5 dès le 3ᵉ)</small></span></div>
+        <div class="row"><span class="k">Parent isolé (case T)</span><span class="v">+ 0,5 part <small>vit réellement seul avec enfant(s) à charge</small></span></div>
+        <div class="row"><span class="k">Invalidité (CMI) / ancien combattant</span><span class="v">+ 0,5 part</span></div>
+        <div class="row"><span class="k">Plafonnement du quotient</span><span class="v"><small>non traité dans ce parcours</small></span></div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-h"><span class="ico">4</span><h2>Méthode de calcul — l'ordre</h2></div>
+      <div class="flow">
+        <span class="s">Revenu net imposable</span><span class="a">→</span>
+        <span class="s">÷ parts = quotient</span><span class="a">→</span>
+        <span class="s">barème</span><span class="a">→</span>
+        <span class="s">× parts = impôt brut</span><span class="a">→</span>
+        <span class="s">décote</span><span class="a">→</span>
+        <span class="s">réductions</span><span class="a">→</span>
+        <span class="s">crédits</span><span class="a">→</span>
+        <span class="s">impôt net</span>
+      </div>
+      <div class="formula">
+        <b>TMI</b> = taux de la tranche atteinte par le quotient. <b>Taux moyen</b> = impôt ÷ revenu total. Le taux marginal est toujours supérieur au taux moyen.
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-h"><span class="ico">5</span><h2>Décote</h2></div>
+      <div class="rows" id="decote"></div>
+      <div class="formula">Décote = <b>forfait − <span id="decTaux"></span> × impôt brut</b>, applicable tant que l'impôt brut reste sous le seuil. Si la décote dépasse l'impôt, celui-ci tombe à 0 (l'excédent n'est pas remboursé).</div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-h"><span class="ico">6</span><h2>Déductions, réductions, crédits</h2></div>
+      <div class="types" style="margin-bottom:11px">
+        <div class="type ded"><div class="h">Déduction du revenu</div><div class="d">Économie = montant × TMI.</div><div class="tag">PER, pension alimentaire</div></div>
+        <div class="type red"><div class="h">Réduction d'impôt</div><div class="d">Plafonnée à l'impôt ; excédent perdu.</div><div class="tag">dons, scolarité</div></div>
+        <div class="type cre"><div class="h">Crédit d'impôt</div><div class="d">Excédent remboursé.</div><div class="tag">garde, emploi à domicile</div></div>
+      </div>
+      <div class="rows" id="avantages"></div>
+    </section>
+
+  </div>
+
+  <footer class="foot">
+    <span id="footTxt">TMK Performances — fiche mémo.</span>
+    <a href="index.html" class="no-print">← Retour au sommaire</a>
+  </footer>
+</article>
+
+<script>
+const CONFIG = { url:"", anonKey:"", table:"parametres_fiscaux" };
+
+const DEFAULTS = {
+  annee_imposition:2026, annee_revenus:2025,
+  abat_sal_taux:0.10, abat_sal_plancher:509, abat_sal_plafond:14555,
+  tranches:[{seuil:11600,taux:0},{seuil:29579,taux:0.11},{seuil:84577,taux:0.30},{seuil:181917,taux:0.41},{seuil:Infinity,taux:0.45}],
+  decote_taux:0.4525, decote_forfait_seul:897, decote_forfait_couple:1483, decote_seuil_seul:1982, decote_seuil_couple:3277,
+  credit_garde_taux:0.50, credit_garde_plafond:3500,
+  credit_domicile_taux:0.50, credit_domicile_plafond:12000,
+  reduction_don_taux:0.66
+};
+let P = JSON.parse(JSON.stringify(DEFAULTS), (k,v)=> v===null? Infinity : v);
+let LIVE = false;
+
+const eur = n => new Intl.NumberFormat('fr-FR').format(Math.round(n)) + ' €';
+const pct = t => new Intl.NumberFormat('fr-FR').format(Math.round(t*100)) + ' %';
+const pctDec = t => new Intl.NumberFormat('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(t*100)+' %';
+
+function render(){
+  // barème
+  const b=document.getElementById('bareme'); b.innerHTML=''; let bas=0;
+  P.tranches.forEach((t,i)=>{ let r; if(i===0)r=`Jusqu'à ${eur(t.seuil)}`; else if(!isFinite(t.seuil))r=`Au-delà de ${eur(bas)}`; else r=`${eur(bas+1)} – ${eur(t.seuil)}`;
+    b.insertAdjacentHTML('beforeend',`<div class="cell"><div class="big">${pct(t.taux)}</div><div class="lbl">${r}</div></div>`); bas=t.seuil; });
+
+  // revenu
+  document.getElementById('revenu').innerHTML=`
+    <div class="row"><span class="k">Salaires — abattement</span><span class="v">${pct(P.abat_sal_taux)} pour frais professionnels <small>min ${eur(P.abat_sal_plancher)} · max ${eur(P.abat_sal_plafond)}</small></span></div>
+    <div class="row"><span class="k">Bénéfices (BIC / BNC)</span><span class="v">bénéfice imposable pris tel quel <small>pas d'abattement de 10 %</small></span></div>
+    <div class="row"><span class="k">Charges déductibles</span><span class="v">retranchées du revenu global <small>ex. pension alimentaire, versements PER</small></span></div>`;
+
+  // décote
+  document.getElementById('decote').innerHTML=`
+    <div class="row"><span class="k">Personne seule</span><span class="v">forfait <b>${eur(P.decote_forfait_seul)}</b> · s'applique si impôt brut &lt; ${eur(P.decote_seuil_seul)}</span></div>
+    <div class="row"><span class="k">Couple (marié / pacsé)</span><span class="v">forfait <b>${eur(P.decote_forfait_couple)}</b> · s'applique si impôt brut &lt; ${eur(P.decote_seuil_couple)}</span></div>`;
+  document.getElementById('decTaux').textContent=pctDec(P.decote_taux);
+
+  // avantages
+  document.getElementById('avantages').innerHTML=`
+    <div class="row"><span class="k">Crédit · frais de garde (-6 ans)</span><span class="v"><b>${pct(P.credit_garde_taux)}</b> des dépenses, plafond ${eur(P.credit_garde_plafond)}/enfant <small>remboursable</small></span></div>
+    <div class="row"><span class="k">Crédit · emploi à domicile</span><span class="v"><b>${pct(P.credit_domicile_taux)}</b> des dépenses, plafond ${eur(P.credit_domicile_plafond)} <small>remboursable</small></span></div>
+    <div class="row"><span class="k">Réduction · dons d'intérêt général</span><span class="v"><b>${pct(P.reduction_don_taux)}</b> du don <small>dans la limite de 20 % du revenu · non remboursable</small></span></div>
+    <div class="row"><span class="k">Déduction · PER</span><span class="v">versements déduits du revenu <small>économie = versement × TMI</small></span></div>`;
+
+  // entête / pieds / chip
+  const mill = `revenus ${P.annee_revenus} · imposition ${P.annee_imposition}`;
+  document.getElementById('headSub').textContent = `Synthèse de calcul — paramètres ${mill}.`;
+  document.getElementById('chipTxt').textContent = (LIVE?'Base ':'Paramètres ')+`${P.annee_revenus} → ${P.annee_imposition}`;
+  document.getElementById('chip').classList.toggle('live',LIVE);
+  const d=new Date();
+  document.getElementById('footTxt').textContent =
+    `TMK Performances — fiche mémo · ${mill} · ${LIVE?'données issues de la base':'paramètres intégrés'} · éditée le ${d.toLocaleDateString('fr-FR')}.`;
+}
+
+async function loadParams(){
+  if(CONFIG.url && CONFIG.anonKey){
+    try{
+      const r=await fetch(`${CONFIG.url}/rest/v1/${CONFIG.table}?select=*&order=annee_imposition.desc&limit=1`,
+        {headers:{apikey:CONFIG.anonKey,Authorization:`Bearer ${CONFIG.anonKey}`}});
+      if(r.ok){ const rows=await r.json(); if(Array.isArray(rows)&&rows.length){ const d=rows[0]; const num=x=>x>1?x/100:x;
+        ['annee_imposition','annee_revenus','abat_sal_plancher','abat_sal_plafond','decote_forfait_seul','decote_forfait_couple','decote_seuil_seul','decote_seuil_couple','credit_garde_plafond','credit_domicile_plafond'].forEach(k=>{if(d[k]!=null)P[k]=d[k];});
+        ['abat_sal_taux','decote_taux','credit_garde_taux','credit_domicile_taux','reduction_don_taux'].forEach(k=>{if(d[k]!=null)P[k]=num(d[k]);});
+        if(Array.isArray(d.tranches)&&d.tranches.length)P.tranches=d.tranches.map(t=>({seuil:t.seuil==null?Infinity:t.seuil,taux:num(t.taux)}));
+        LIVE=true;
+      } }
+    }catch(e){/* repli silencieux */}
+  }
+  render();
+}
+loadParams();
+</script>
+</body>
+</html>

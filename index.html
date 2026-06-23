@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mémo fiscal · TMK Performances</title>
+<style>
+:root{
+  --bg:#f6f1ea;--card:#fffdfa;--ink:#2b2230;--muted:#857888;
+  --prune:#5e2750;--prune-700:#4a1d3f;--prune-100:#f1e4ed;
+  --or:#bd8f37;--or-100:#f7edd5;--line:#e7dccd;
+  --shadow:0 1px 2px rgba(43,34,48,.04),0 12px 30px rgba(43,34,48,.07);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:var(--sans);line-height:1.6;
+  background:radial-gradient(1100px 500px at 100% -10%,#f3e9dd 0%,transparent 60%),var(--bg);padding:40px 16px 56px}
+.fiche{max-width:680px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.fiche-header{position:relative;background:linear-gradient(155deg,var(--prune),var(--prune-700));color:#f7eef3;padding:38px 36px 34px}
+.fiche-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--or),#e2c074 50%,var(--or))}
+.eyebrow{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:#e7c8a8;font-weight:700;margin-bottom:14px}
+.fiche-header h1{font-family:var(--serif);font-weight:600;font-size:30px;line-height:1.14;margin:0 0 8px}
+.fiche-header p{margin:0;color:#e3d0dd;font-size:15.5px;max-width:54ch}
+.body{padding:30px 36px 36px}
+.lead{margin:0 0 24px;color:#3a3140}
+.lead b{color:var(--prune-700)}
+.toc{list-style:none;margin:0 0 26px;padding:0}
+.toc li{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;margin-bottom:9px;background:#fffdf8;font-size:14px}
+.toc .n{font-family:var(--serif);font-weight:700;font-size:12.5px;color:#fff;background:var(--prune);border-radius:6px;padding:2px 8px;flex:0 0 auto}
+.cta{display:inline-flex;align-items:center;gap:10px;text-decoration:none;background:var(--prune);color:#fff;font-weight:600;font-size:15px;padding:13px 22px;border-radius:11px;transition:background .15s ease}
+.cta:hover{background:var(--prune-700)}
+.cta:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.foot{border-top:1px solid var(--line);padding:18px 36px;color:var(--muted);font-size:12px}
+@media(max-width:560px){body{padding:20px 8px 40px}.fiche-header{padding:28px 22px 26px}.fiche-header h1{font-size:24px}.body{padding:24px 22px 28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<article class="fiche">
+  <header class="fiche-header">
+    <div class="eyebrow">TMK Performances · Fiche mémo</div>
+    <h1>Mémo fiscal global</h1>
+    <p>Une synthèse de tout le parcours « impôt sur le revenu du particulier », à jour des paramètres de la base et exportable en PDF.</p>
+  </header>
+  <div class="body">
+    <p class="lead">Cette fiche réunit sur une page l'essentiel du calcul de l'impôt. Elle <b>lit la base en direct</b> et se <b>télécharge en PDF</b> : chaque export reflète les derniers paramètres enregistrés.</p>
+    <ul class="toc">
+      <li><span class="n">1</span>Barème par part</li>
+      <li><span class="n">2</span>Du revenu au revenu net imposable</li>
+      <li><span class="n">3</span>Quotient familial — nombre de parts</li>
+      <li><span class="n">4</span>Méthode de calcul — l'ordre des opérations</li>
+      <li><span class="n">5</span>Décote</li>
+      <li><span class="n">6</span>Déductions, réductions, crédits</li>
+    </ul>
+    <a class="cta" href="memo-fiscal.html">Ouvrir le mémo →</a>
+  </div>
+  <div class="foot">Module Droit et environnement fiscal du particulier — fiche mémo.</div>
+</article>
+</body>
+</html>
